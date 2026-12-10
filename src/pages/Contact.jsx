@@ -7,11 +7,34 @@ export default function Contact() {
   const [f, setF] = useState({ name: "", email: "", category: "Web application", budget: "", description: state?.description || "" });
   const [status, setStatus] = useState("");
   const set = (k) => (e) => setF({ ...f, [k]: e.target.value });
-  async function submit(e) {
-    e.preventDefault(); setStatus("Sending…");
-    try { await sendInquiry(f); setStatus("✓ Sent! I'll get back to you soon."); }
-    catch (err) { setStatus("⚠ " + err.message); }
+ async function submit(e) {
+  e.preventDefault();
+  setStatus("Sending...");
+
+  try {
+    const result = await sendInquiry(f);
+
+    if (result.email_notification === "sent") {
+      setStatus("✓ Inquiry submitted and email notification sent!");
+    } else {
+      setStatus(
+        "⚠ Your inquiry was saved, but the email notification failed. Please check the backend email configuration."
+      );
+    }
+
+    if (result.ok) {
+      setF({
+        name: "",
+        email: "",
+        category: "Web application",
+        budget: "",
+        description: "",
+      });
+    }
+  } catch (err) {
+    setStatus("⚠ " + err.message);
   }
+}
   return (
     <section>
       <h2>Start a Project</h2>
